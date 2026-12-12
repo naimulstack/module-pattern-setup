@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete Backend Development Notes — Express.js + TypeScript + MongoDB + Mongoose</title>
+  <style>
+    :root {
+      --primary: #1a1a2e;
+      --secondary: #16213e;
+      --accent: #0f3460;
+      --accent-light: #e8eef7;
+      --code-bg: #1e1e1e;
+      --code-text: #d4d4d4;
+      --table-alt: #f0f4f8;
+      --border: #d0d7de;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --text: #1f2328;
+      --muted: #59636e;
+      --danger: #c0392b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 24px 18px;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: #ffffff;
+    }
+
+    .sidebar-sub {
+      font-size: 0.8rem;
+      color: #a9b8d4;
+      margin: 0 0 18px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      outline: none;
+    }
+
+    .search-box::placeholder {
+      color: #9fb0c9;
+    }
+
+    .toc-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .toc-list li {
+      margin-bottom: 4px;
+    }
+
+    .toc-list a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 6px;
+      color: #dbe4f3;
+      text-decoration: none;
+      font-size: 0.86rem;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toc-list a:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .toc-steps {
+      color: #93a7c8;
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 36px 42px 72px;
+      max-width: 980px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      padding: 44px 36px;
+      border-radius: 14px;
+      text-align: center;
+      margin-bottom: 32px;
+      box-shadow: 0 10px 28px rgba(15, 52, 96, 0.18);
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 2.1rem;
+      line-height: 1.2;
+    }
+
+    .hero .subtitle {
+      font-size: 1.1rem;
+      color: #d7e4f8;
+      margin: 0 0 14px;
+      font-weight: 500;
+    }
+
+    .hero .desc {
+      max-width: 620px;
+      margin: 0 auto 14px;
+      color: #c5d6f0;
+      font-size: 0.96rem;
+    }
+
+    .hero .version {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      font-size: 0.82rem;
+      color: #eef4ff;
+    }
+
+    section.part {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 30px;
+      margin-bottom: 28px;
+      box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+    }
+
+    .part-title {
+      font-size: 1.55rem;
+      color: var(--primary);
+      margin: 0 0 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    h3.step-title {
+      font-size: 1.16rem;
+      color: var(--secondary);
+      margin: 24px 0 8px;
+    }
+
+    h4.sub-title {
+      font-size: 1.02rem;
+      color: var(--accent);
+      margin: 18px 0 6px;
+    }
+
+    p {
+      margin: 8px 0 12px;
+    }
+
+    code.inline {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.88em;
+      color: var(--accent);
+      background: #eef2f6;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .code-wrap {
+      position: relative;
+      margin: 10px 0 16px;
+    }
+
+    pre {
+      margin: 0;
+      background: var(--code-bg);
+      color: var(--code-text);
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 0.75rem;
+      padding: 4px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .callout-important {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin: 14px 0;
+      font-size: 0.94rem;
+    }
+
+    .callout-important code.inline {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background: var(--accent);
+      color: #ffffff;
+      text-align: left;
+      padding: 9px 12px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:nth-child(even) td {
+      background: var(--table-alt);
+    }
+
+    ol.steps-list {
+      padding-left: 22px;
+      margin: 10px 0 14px;
+    }
+
+    ol.steps-list li {
+      margin-bottom: 5px;
+    }
+
+    .checklist-group {
+      margin-bottom: 16px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 0;
+      cursor: pointer;
+      font-size: 0.94rem;
+    }
+
+    .checklist-item input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .checklist-item input:checked+span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .golden-step {
+      margin: 12px 0;
+      padding: 12px 15px;
+      border-left: 4px solid var(--accent);
+      background: #f8fafd;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .golden-step.danger {
+      border-left-color: var(--danger);
+    }
+
+    .golden-step strong.heading {
+      display: block;
+      font-size: 1.03rem;
+      margin-bottom: 4px;
+      color: var(--primary);
+    }
+
+    .golden-step.danger strong.heading {
+      color: var(--danger);
+    }
+
+    .final-note {
+      text-align: center;
+      font-weight: 600;
+      color: var(--primary);
+      padding: 14px 18px;
+      background: var(--accent-light);
+      border-radius: 8px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+      }
+
+      .main {
+        padding: 20px 16px 48px;
+      }
+
+      section.part {
+        padding: 20px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <h2 class="sidebar-title">Backend Dev Notes</h2>
+      <p class="sidebar-sub">Express.js + TypeScript + MongoDB</p>
+      <input id="tocSearch" class="search-box" type="text" placeholder="Filter sections..." />
+      <ul class="toc-list" id="tocList">
+        <li><a href="#part-1"><strong>Part 1:</strong> Project Initialization <span class="toc-steps">(Steps
+              1-9)</span></a></li>
+        <li><a href="#part-2"><strong>Part 2:</strong> Environment Configuration <span class="toc-steps">(Step
+              10)</span></a></li>
+        <li><a href="#part-3"><strong>Part 3:</strong> MongoDB Atlas Setup <span class="toc-steps">(Steps
+              11-13)</span></a></li>
+        <li><a href="#part-4"><strong>Part 4:</strong> Error Handling System <span class="toc-steps">(Steps
+              14-17)</span></a></li>
+        <li><a href="#part-5"><strong>Part 5:</strong> Express App &amp; Server Setup <span class="toc-steps">(Steps
+              18-20)</span></a></li>
+        <li><a href="#part-6"><strong>Part 6:</strong> Foundation Testing <span class="toc-steps">(Steps
+              21-27)</span></a></li>
+        <li><a href="#part-7"><strong>Part 7:</strong> Product Module Development <span class="toc-steps">(Steps
+              28-34)</span></a></li>
+        <li><a href="#part-8"><strong>Part 8:</strong> Central Route Registry <span class="toc-steps">(Step
+              35)</span></a></li>
+        <li><a href="#part-9"><strong>Part 9:</strong> Product CRUD Testing <span class="toc-steps">(Steps
+              36-42)</span></a></li>
+        <li><a href="#part-10"><strong>Part 10:</strong> Production Build <span class="toc-steps">(Steps
+              43-45)</span></a></li>
+        <li><a href="#part-11"><strong>Part 11:</strong> Docker Setup <span class="toc-steps">(Steps 46-48)</span></a>
+        </li>
+        <li><a href="#part-12"><strong>Part 12:</strong> Future Advanced Features</a></li>
+        <li><a href="#part-13"><strong>Part 13:</strong> Complete Backend Architecture</a></li>
+        <li><a href="#part-14"><strong>Part 14:</strong> Final Project Checklist</a></li>
+        <li><a href="#golden-rule"><strong>Golden Rule:</strong> Order of Work</a></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <header class="hero">
+        <h1>Complete Backend Development Notes</h1>
+        <p class="subtitle">Express.js + TypeScript + MongoDB + Mongoose</p>
+        <p class="desc">A comprehensive step-by-step guide for building production-ready backend APIs with modular
+          architecture</p>
+        <span class="version">Version 1.0 | December 2026</span>
+      </header>
+
+      <!-- PART 1 -->
+      <section class="part" id="part-1">
+        <h2 class="part-title">Part 1 — Project Initialization</h2>
+
+        <h3 class="step-title">Step 1: Create Project Folder</h3>
+        <p>Open your terminal and create the project directory:</p>
+        <div class="code-wrap">
+          <pre><code>mkdir my-backend
+cd my-backend</code></pre>
+        </div>
+        <p>If your project already exists, you don't need to create the folder again.</p>
+
+        <h3 class="step-title">Step 2: Initialize npm</h3>
+        <div class="code-wrap">
+          <pre><code>npm init -y</code></pre>
+        </div>
+        <p>This creates a <strong>package.json</strong> file which stores project metadata, dependencies, and scripts.
+        </p>
+
+        <h3 class="step-title">Step 3: Install Dependencies</h3>
+        <p><strong>Production Dependencies:</strong></p>
+        <div class="code-wrap">
+          <pre><code>npm install express cors dotenv mongoose</code></pre>
+        </div>
+
+        <p><strong>Development Dependencies:</strong></p>
+        <div class="code-wrap">
+          <pre><code>npm install -D typescript tsx nodemon @types/node @types/express @types/cors</code></pre>
+        </div>
+
+        <p>Package Summary:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>express</td>
+              <td>Backend server &amp; API creation</td>
+            </tr>
+            <tr>
+              <td>cors</td>
+              <td>Frontend API access</td>
+            </tr>
+            <tr>
+              <td>dotenv</td>
+              <td>Environment variables loading</td>
+            </tr>
+            <tr>
+              <td>mongoose</td>
+              <td>MongoDB operations</td>
+            </tr>
+            <tr>
+              <td>typescript</td>
+              <td>TypeScript support</td>
+            </tr>
+            <tr>
+              <td>tsx</td>
+              <td>Development TypeScript execution</td>
+            </tr>
+            <tr>
+              <td>nodemon</td>
+              <td>Auto-restart on file changes</td>
+            </tr>
+            <tr>
+              <td>@types/node</td>
+              <td>Node.js TypeScript types</td>
+            </tr>
+            <tr>
+              <td>@types/express</td>
+              <td>Express TypeScript types</td>
+            </tr>
+            <tr>
+              <td>@types/cors</td>
+              <td>CORS TypeScript types</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="step-title">Step 4: Configure TypeScript</h3>
+        <div class="code-wrap">
+          <pre><code>npx tsc --init</code></pre>
+        </div>
+        <p>Update the generated <strong>tsconfig.json</strong> with the following configuration:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "Node16",
+    "moduleResolution": "Node16",
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}</code></pre>
+        </div>
+        <p><strong>Important:</strong> We do <strong>NOT</strong> add <code class="inline">"type": "module"</code> to
+          package.json. With Node16 module configuration, the package remains CommonJS. Use extensionless imports in
+          TypeScript files:</p>
+        <div class="code-wrap">
+          <pre><code>import app from "./app";</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 5: Configure package.json Scripts</h3>
+        <p>Update the <strong>scripts</strong> section in package.json:</p>
+        <div class="code-wrap">
+          <pre><code>"scripts": {
+  "dev": "nodemon --watch src --ext ts,json --exec tsx src/server.ts",
+  "build": "tsc",
+  "start": "node dist/server.js",
+  "type-check": "tsc --noEmit"
+}</code></pre>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>npm run dev</td>
+              <td>Start development server</td>
+            </tr>
+            <tr>
+              <td>npm run build</td>
+              <td>Compile TypeScript</td>
+            </tr>
+            <tr>
+              <td>npm start</td>
+              <td>Start production server</td>
+            </tr>
+            <tr>
+              <td>npm run type-check</td>
+              <td>Check TypeScript errors</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="step-title">Step 6: Create Base Folder Structure</h3>
+        <p>Create the foundation folders (Product module will be created later):</p>
+        <div class="code-wrap">
+          <pre><code>mkdir -p src/config src/errors src/middlewares src/routes src/utils</code></pre>
+        </div>
+        <div class="code-wrap">
+          <pre><code>my-backend/
+│
+├── src/
+│   ├── config/
+│   ├── errors/
+│   ├── middlewares/
+│   ├── routes/
+│   ├── utils/
+│   │
+│   ├── app.ts
+│   └── server.ts
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── tsconfig.json</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 7: Create .env</h3>
+        <p>Create <strong>.env</strong> in the project root:</p>
+        <div class="code-wrap">
+          <pre><code>PORT=5000
+NODE_ENV=development
+DATABASE_URL=</code></pre>
+        </div>
+        <p>Add your MongoDB connection string to DATABASE_URL.</p>
+
+        <h3 class="step-title">Step 8: Create .env.example</h3>
+        <p>Create <strong>.env.example</strong> for other developers:</p>
+        <div class="code-wrap">
+          <pre><code>PORT=5000
+NODE_ENV=development
+DATABASE_URL=</code></pre>
+        </div>
+        <p>This file tells other developers which environment variables are required. <strong>Never commit actual
+            secrets to this file.</strong></p>
+
+        <h3 class="step-title">Step 9: Create .gitignore</h3>
+        <div class="code-wrap">
+          <pre><code>node_modules/
+dist/
+
+.env
+.env.*
+!.env.example
+
+npm-debug.log*</code></pre>
+        </div>
+        <p>This prevents <strong>node_modules/</strong>, <strong>dist/</strong>, and <strong>.env</strong> files from
+          being committed to Git. The <strong>.env.example</strong> file is explicitly allowed.</p>
+      </section>
+
+      <!-- PART 2 -->
+      <section class="part" id="part-2">
+        <h2 class="part-title">Part 2 — Environment Configuration</h2>
+
+        <h3 class="step-title">Step 10: Create env.ts</h3>
+        <p>File: <strong>src/config/env.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import "dotenv/config";
+
+const getEnv = (key: string): string => {
+  const value = process.env[key];
+
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${key}`);
+  }
+
+  return value;
+};
+
+export const env = {
+  PORT: Number(process.env.PORT ?? 5000),
+  NODE_ENV: process.env.NODE_ENV ?? "development",
+  DATABASE_URL: getEnv("DATABASE_URL"),
+};</code></pre>
+        </div>
+        <p><strong>Why this is needed?</strong></p>
+        <p>Previously, each file would access environment variables directly via <code
+            class="inline">process.env.PORT</code> or <code class="inline">process.env.DATABASE_URL</code>. Now you
+          import from a single location:</p>
+        <div class="code-wrap">
+          <pre><code>import { env } from "./config/env";</code></pre>
+        </div>
+        <p>This centralizes environment configuration.</p>
+      </section>
+
+      <!-- PART 3 -->
+      <section class="part" id="part-3">
+        <h2 class="part-title">Part 3 — MongoDB Atlas Setup</h2>
+        <div class="callout-important">Complete MongoDB setup <strong>before</strong> creating the Product module.</div>
+
+        <h3 class="step-title">Step 11: Create MongoDB Database</h3>
+        <p>Follow these steps on MongoDB Atlas:</p>
+        <ol class="steps-list">
+          <li>Create an account at <strong>MongoDB Atlas</strong></li>
+          <li>Create a new Project</li>
+          <li>Create a Free cluster (if available in your region)</li>
+          <li>Create a Database User</li>
+          <li>In Network Access, allow your IP address</li>
+          <li>Go to Cluster → Connect → Drivers → Select Node.js</li>
+          <li>Copy the connection string</li>
+        </ol>
+        <p>Example connection string:</p>
+        <div class="code-wrap">
+          <pre><code>mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/myDatabase</code></pre>
+        </div>
+        <p>Add this to your <strong>.env</strong> file:</p>
+        <div class="code-wrap">
+          <pre><code>DATABASE_URL=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/myDatabase</code></pre>
+        </div>
+        <p><strong>Never expose your database password on GitHub or public places.</strong></p>
+
+        <h3 class="step-title">Step 12: Create db.ts</h3>
+        <p>File: <strong>src/config/db.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import mongoose from "mongoose";
+import { env } from "./env";
+
+const connectDB = async (): Promise&lt;void&gt; => {
+  try {
+    await mongoose.connect(env.DATABASE_URL);
+
+    console.log("MongoDB connected successfully");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    throw error;
+  }
+};
+
+export default connectDB;</code></pre>
+        </div>
+        <p>The <code class="inline">throw error</code> ensures that if connection fails, <strong>server.ts</strong>
+          catches it and can prevent server startup.</p>
+
+        <h3 class="step-title">Step 13: MongoDB Connection Events</h3>
+        <p>Add connection monitoring to <strong>db.ts</strong> (outside the connectDB function):</p>
+        <div class="code-wrap">
+          <pre><code>mongoose.connection.on("connected", () => {
+  console.log("Mongoose connected to MongoDB");
+});
+
+mongoose.connection.on("disconnected", () => {
+  console.warn("Mongoose disconnected from MongoDB");
+});
+
+mongoose.connection.on("error", (error) => {
+  console.error("Mongoose connection error:", error);
+});</code></pre>
+        </div>
+
+        <p><strong>Complete db.ts:</strong></p>
+        <div class="code-wrap">
+          <pre><code>import mongoose from "mongoose";
+import { env } from "./env";
+
+const connectDB = async (): Promise&lt;void&gt; => {
+  try {
+    await mongoose.connect(env.DATABASE_URL);
+
+    console.log("MongoDB connected successfully");
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    throw error;
+  }
+};
+
+mongoose.connection.on("connected", () => {
+  console.log("Mongoose connected to MongoDB");
+});
+
+mongoose.connection.on("disconnected", () => {
+  console.warn("Mongoose disconnected from MongoDB");
+});
+
+mongoose.connection.on("error", (error) => {
+  console.error("Mongoose connection error:", error);
+});
+
+export default connectDB;</code></pre>
+        </div>
+      </section>
+
+      <!-- PART 4 -->
+      <section class="part" id="part-4">
+        <h2 class="part-title">Part 4 — Error Handling System</h2>
+        <p>Create common utilities that will be used across all modules.</p>
+
+        <h3 class="step-title">Step 14: Create AppError.ts</h3>
+        <p>File: <strong>src/errors/AppError.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>class AppError extends Error {
+  public statusCode: number;
+
+  constructor(statusCode: number, message: string) {
+    super(message);
+
+    this.statusCode = statusCode;
+    this.name = "AppError";
+
+    Error.captureStackTrace(this, this.constructor);
+  }
+}
+
+export default AppError;</code></pre>
+        </div>
+        <p>Usage: <code class="inline">throw new AppError(404, "Product not found");</code> — Define custom HTTP status
+          codes and messages.</p>
+
+        <h3 class="step-title">Step 15: Create catchAsync.ts</h3>
+        <p>File: <strong>src/utils/catchAsync.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import type { RequestHandler } from "express";
+
+const catchAsync = (fn: RequestHandler): RequestHandler => {
+  return (req, res, next) => {
+    Promise.resolve(fn(req, res, next)).catch(next);
+  };
+};
+
+export default catchAsync;</code></pre>
+        </div>
+        <p>Eliminates repetitive <strong>try...catch</strong> in async controllers. Errors automatically pass to <code
+            class="inline">next(error)</code>.</p>
+        <p>Usage:</p>
+        <div class="code-wrap">
+          <pre><code>export const getProducts = catchAsync(async (req, res) => {
+  // Your logic
+});</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 16: Create sendResponse.ts</h3>
+        <p>File: <strong>src/utils/sendResponse.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import type { Response } from "express";
+
+interface IResponse&lt;T&gt; {
+  statusCode: number;
+  success: boolean;
+  message: string;
+  data: T;
+}
+
+const sendResponse = &lt;T&gt;(
+  res: Response,
+  data: IResponse&lt;T&gt;
+) => {
+  res.status(data.statusCode).json({
+    success: data.success,
+    message: data.message,
+    data: data.data,
+  });
+};
+
+export default sendResponse;</code></pre>
+        </div>
+        <p>Standardizes all success responses. The <strong>&lt;T&gt;</strong> Generic allows different data types.</p>
+        <p>Example response:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "data": []
+}</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 17: Create globalErrorHandler.ts</h3>
+        <p>File: <strong>src/middlewares/globalErrorHandler.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import type { ErrorRequestHandler } from "express";
+
+const globalErrorHandler: ErrorRequestHandler = (
+  err,
+  req,
+  res,
+  next
+) => {
+  const statusCode = err.statusCode || 500;
+  const message = err.message || "Internal Server Error";
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+  });
+};
+
+export default globalErrorHandler;</code></pre>
+        </div>
+        <p>Centralized error handling for: Product not found, Invalid requests, Database errors, Server errors.</p>
+      </section>
+
+      <!-- PART 5 -->
+      <section class="part" id="part-5">
+        <h2 class="part-title">Part 5 — Express App &amp; Server Setup</h2>
+
+        <h3 class="step-title">Step 18: Create routes/index.ts</h3>
+        <p>File: <strong>src/routes/index.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import { Router } from "express";
+
+const router = Router();
+
+router.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Backend is running successfully",
+  });
+});
+
+export default router;</code></pre>
+        </div>
+        <p>Only a health check API for now. Product routes will be added later. All module routes register here.</p>
+
+        <h3 class="step-title">Step 19: Create app.ts</h3>
+        <p>File: <strong>src/app.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import express from "express";
+import cors from "cors";
+
+import router from "./routes/index";
+import globalErrorHandler from "./middlewares/globalErrorHandler";
+
+const app = express();
+
+// CORS middleware
+app.use(cors());
+
+// JSON body parser
+app.use(express.json());
+
+// URL encoded body parser
+app.use(express.urlencoded({ extended: true }));
+
+// Root API
+app.get("/", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "API is running",
+  });
+});
+
+// Central API routes
+app.use("/api/v1", router);
+
+// Global error handler
+app.use(globalErrorHandler);
+
+export default app;</code></pre>
+        </div>
+
+        <p><strong>Middleware Execution Order:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Middleware</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>CORS</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>JSON body parser</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>URL-encoded body parser</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>Root route (/)</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>API routes (/api/v1)</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Global error handler</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Global Error Handler must be after all routes.</strong></p>
+
+        <h3 class="step-title">Step 20: Create server.ts</h3>
+        <p>File: <strong>src/server.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import app from "./app";
+import { env } from "./config/env";
+import connectDB from "./config/db";
+
+const startServer = async (): Promise&lt;void&gt; => {
+  try {
+    await connectDB();
+
+    app.listen(env.PORT, () => {
+      console.log(`Server running on port ${env.PORT}`);
+    });
+  } catch (error) {
+    console.error("Application startup failed:", error);
+    process.exit(1);
+  }
+};
+
+startServer();</code></pre>
+        </div>
+        <div class="callout-important"><strong>Critical:</strong> Server does <strong>NOT</strong> start until <code
+            class="inline">connectDB()</code> succeeds.</div>
+        <p>Flow: <strong>server.ts</strong> → <strong>connectDB()</strong> → MongoDB Connected →
+          <strong>app.listen()</strong> → Server Running</p>
+      </section>
+
+      <!-- PART 6 -->
+      <section class="part" id="part-6">
+        <h2 class="part-title">Part 6 — Foundation Testing</h2>
+        <div class="callout-important"><strong>Product module is NOT created yet.</strong> Test the foundation first.
+        </div>
+
+        <h3 class="step-title">Step 21: Final Foundation Folder Structure</h3>
+        <div class="code-wrap">
+          <pre><code>my-backend/
+│
+├── src/
+│   ├── config/
+│   │   ├── env.ts
+│   │   └── db.ts
+│   │
+│   ├── errors/
+│   │   └── AppError.ts
+│   │
+│   ├── middlewares/
+│   │   └── globalErrorHandler.ts
+│   │
+│   ├── routes/
+│   │   └── index.ts
+│   │
+│   ├── utils/
+│   │   ├── catchAsync.ts
+│   │   └── sendResponse.ts
+│   │
+│   ├── app.ts
+│   └── server.ts
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── tsconfig.json</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 22: Run Development Server</h3>
+        <div class="code-wrap">
+          <pre><code>npm run dev</code></pre>
+        </div>
+        <p>Expected output:</p>
+        <div class="code-wrap">
+          <pre><code>Mongoose connected to MongoDB
+MongoDB connected successfully
+Server running on port 5000</code></pre>
+        </div>
+        <p>Both connection event and connectDB() may log success — this is normal.</p>
+
+        <h3 class="step-title">Step 23: Test Root API</h3>
+        <p><strong>GET http://localhost:5000/</strong></p>
+        <p>Expected response:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "success": true,
+  "message": "API is running"
+}</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 24: Test Health API</h3>
+        <p><strong>GET http://localhost:5000/api/v1/health</strong></p>
+        <p>Expected response:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "success": true,
+  "message": "Backend is running successfully"
+}</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 25: TypeScript Check</h3>
+        <div class="code-wrap">
+          <pre><code>npm run type-check</code></pre>
+        </div>
+        <p>Proceed only if no TypeScript errors.</p>
+
+        <h3 class="step-title">Step 26: Build</h3>
+        <div class="code-wrap">
+          <pre><code>npm run build</code></pre>
+        </div>
+        <p>Compiles TypeScript from <strong>src/</strong> to <strong>dist/</strong> as JavaScript.</p>
+
+        <h3 class="step-title">Step 27: Production Start</h3>
+        <div class="code-wrap">
+          <pre><code>npm start</code></pre>
+        </div>
+        <p>Runs compiled JavaScript from <strong>dist/</strong>.</p>
+
+        <div class="callout-important"><strong>Backend Foundation is now complete.</strong> Proceed to Product Module
+          Development.</div>
+      </section>
+
+      <!-- PART 7 -->
+      <section class="part" id="part-7">
+        <h2 class="part-title">Part 7 — Product Module Development</h2>
+        <p>Follow <strong>Modular Pattern</strong>. This architecture applies to all future modules (User, Order,
+          Branch, Parcel, etc.).</p>
+
+        <h3 class="step-title">Step 28: Create Product Folder</h3>
+        <div class="code-wrap">
+          <pre><code>mkdir -p src/modules/product</code></pre>
+        </div>
+        <p>Structure:</p>
+        <div class="code-wrap">
+          <pre><code>src/
+└── modules/
+    └── product/</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 29: Create product.interface.ts</h3>
+        <p>File: <strong>src/modules/product/product.interface.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>export interface IProduct {
+  name: string;
+  price: number;
+  category: string;
+  inStock: boolean;
+}</code></pre>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>name</td>
+              <td>string</td>
+              <td>Product name</td>
+            </tr>
+            <tr>
+              <td>price</td>
+              <td>number</td>
+              <td>Product price</td>
+            </tr>
+            <tr>
+              <td>category</td>
+              <td>string</td>
+              <td>Product category</td>
+            </tr>
+            <tr>
+              <td>inStock</td>
+              <td>boolean</td>
+              <td>Stock availability</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><strong>Note:</strong> Interface is for TypeScript only — it does <strong>not</strong> create MongoDB
+          collections.</p>
+
+        <h3 class="step-title">Step 30: Create product.model.ts</h3>
+        <p>File: <strong>src/modules/product/product.model.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import { Schema, model } from "mongoose";
+import type { IProduct } from "./product.interface";
+
+const productSchema = new Schema&lt;IProduct&gt;(
+  {
+    name: {
+      type: String,
+      required: [true, "Product name is required"],
+      trim: true,
+    },
+
+    price: {
+      type: Number,
+      required: [true, "Product price is required"],
+      min: [0, "Price cannot be negative"],
+    },
+
+    category: {
+      type: String,
+      required: [true, "Product category is required"],
+      trim: true,
+    },
+
+    inStock: {
+      type: Boolean,
+      default: true,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+const Product = model&lt;IProduct&gt;("Product", productSchema);
+
+export default Product;</code></pre>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Option</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Schema</td>
+              <td>Document structure definition</td>
+            </tr>
+            <tr>
+              <td>required</td>
+              <td>Field is mandatory</td>
+            </tr>
+            <tr>
+              <td>trim</td>
+              <td>Removes whitespace from strings</td>
+            </tr>
+            <tr>
+              <td>min</td>
+              <td>Minimum number validation</td>
+            </tr>
+            <tr>
+              <td>default</td>
+              <td>Default value</td>
+            </tr>
+            <tr>
+              <td>timestamps</td>
+              <td>Adds createdAt, updatedAt</td>
+            </tr>
+            <tr>
+              <td>model()</td>
+              <td>Interface for MongoDB collection</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="step-title">Step 31: Create product.service.ts</h3>
+        <p>File: <strong>src/modules/product/product.service.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import Product from "./product.model";
+
+const createProduct = async (payload: Record&lt;string, unknown&gt;) => {
+  const product = await Product.create(payload);
+  return product;
+};
+
+const getAllProducts = async () => {
+  const products = await Product.find();
+  return products;
+};
+
+const getProductById = async (id: string) => {
+  const product = await Product.findById(id);
+  return product;
+};
+
+const updateProduct = async (
+  id: string,
+  payload: Record&lt;string, unknown&gt;
+) => {
+  const product = await Product.findByIdAndUpdate(
+    id,
+    payload,
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+  return product;
+};
+
+const deleteProduct = async (id: string) => {
+  const product = await Product.findByIdAndDelete(id);
+  return product;
+};
+
+export const ProductService = {
+  createProduct,
+  getAllProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+};</code></pre>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Function</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>createProduct</td>
+              <td>Create new Product</td>
+            </tr>
+            <tr>
+              <td>getAllProducts</td>
+              <td>Retrieve all Products</td>
+            </tr>
+            <tr>
+              <td>getProductById</td>
+              <td>Get Product by ID</td>
+            </tr>
+            <tr>
+              <td>updateProduct</td>
+              <td>Update Product</td>
+            </tr>
+            <tr>
+              <td>deleteProduct</td>
+              <td>Delete Product</td>
+            </tr>
+          </tbody>
+        </table>
+        <p><code class="inline">Record&lt;string, unknown&gt;</code> is a generic payload type for learning. Real
+          projects should use validation and separate Create/Update DTO types.</p>
+
+        <h3 class="step-title">Step 32: Create product.controller.ts</h3>
+        <p>File: <strong>src/modules/product/product.controller.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import type { RequestHandler } from "express";
+
+import { ProductService } from "./product.service";
+import AppError from "../../errors/AppError";
+import catchAsync from "../../utils/catchAsync";
+import sendResponse from "../../utils/sendResponse";
+
+const createProduct: RequestHandler = catchAsync(async (req, res) => {
+  const product = await ProductService.createProduct(req.body);
+
+  sendResponse(res, {
+    statusCode: 201,
+    success: true,
+    message: "Product created successfully",
+    data: product,
+  });
+});
+
+const getAllProducts: RequestHandler = catchAsync(async (req, res) => {
+  const products = await ProductService.getAllProducts();
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Products retrieved successfully",
+    data: products,
+  });
+});
+
+const getProductById: RequestHandler = catchAsync(async (req, res) => {
+  const product = await ProductService.getProductById(req.params.id);
+
+  if (!product) {
+    throw new AppError(404, "Product not found");
+  }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Product retrieved successfully",
+    data: product,
+  });
+});
+
+const updateProduct: RequestHandler = catchAsync(async (req, res) => {
+  const product = await ProductService.updateProduct(
+    req.params.id,
+    req.body
+  );
+
+  if (!product) {
+    throw new AppError(404, "Product not found");
+  }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Product updated successfully",
+    data: product,
+  });
+});
+
+const deleteProduct: RequestHandler = catchAsync(async (req, res) => {
+  const product = await ProductService.deleteProduct(req.params.id);
+
+  if (!product) {
+    throw new AppError(404, "Product not found");
+  }
+
+  sendResponse(res, {
+    statusCode: 200,
+    success: true,
+    message: "Product deleted successfully",
+    data: product,
+  });
+});
+
+export const ProductController = {
+  createProduct,
+  getAllProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+};</code></pre>
+        </div>
+        <p>Responsibilities: Receive request → Call service → Send response → Throw AppError if not found → catchAsync
+          handles async errors to global handler.</p>
+
+        <h3 class="step-title">Step 33: Create product.route.ts</h3>
+        <p>File: <strong>src/modules/product/product.route.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import { Router } from "express";
+import { ProductController } from "./product.controller";
+
+const router = Router();
+
+router.post("/", ProductController.createProduct);
+router.get("/", ProductController.getAllProducts);
+router.get("/:id", ProductController.getProductById);
+router.put("/:id", ProductController.updateProduct);
+router.delete("/:id", ProductController.deleteProduct);
+
+export const ProductRoutes = router;</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 34: Create product.validation.ts</h3>
+        <p>Install Zod first:</p>
+        <div class="code-wrap">
+          <pre><code>npm install zod</code></pre>
+        </div>
+        <p>File: <strong>src/modules/product/product.validation.ts</strong></p>
+        <div class="code-wrap">
+          <pre><code>import { z } from "zod";
+
+export const createProductValidationSchema = z.object({
+  name: z.string().trim().min(1, "Product name is required"),
+  price: z.number().min(0, "Price cannot be negative"),
+  category: z.string().trim().min(1, "Category is required"),
+  inStock: z.boolean().optional(),
+});
+
+export const updateProductValidationSchema =
+  createProductValidationSchema.partial();</code></pre>
+        </div>
+        <div class="callout-important"><strong>Important:</strong> Creating the schema alone does <strong>NOT</strong>
+          enable validation. A validation middleware must be created and attached to routes later.</div>
+      </section>
+
+      <!-- PART 8 -->
+      <section class="part" id="part-8">
+        <h2 class="part-title">Part 8 — Central Route Registry</h2>
+
+        <h3 class="step-title">Step 35: Update src/routes/index.ts</h3>
+        <p>Register Product routes with the central router:</p>
+        <div class="code-wrap">
+          <pre><code>import { Router } from "express";
+import { ProductRoutes } from "../modules/product/product.route";
+
+const router = Router();
+
+const moduleRoutes = [
+  {
+    path: "/products",
+    route: ProductRoutes,
+  },
+];
+
+moduleRoutes.forEach((route) => {
+  router.use(route.path, route.route);
+});
+
+router.get("/health", (req, res) => {
+  res.status(200).json({
+    success: true,
+    message: "Backend is running successfully",
+  });
+});
+
+export default router;</code></pre>
+        </div>
+        <p>Future modules (User, Order, Branch) register here by adding to <strong>moduleRoutes</strong> array:</p>
+        <div class="code-wrap">
+          <pre><code>const moduleRoutes = [
+  {
+    path: "/products",
+    route: ProductRoutes,
+  },
+  // {
+  //   path: "/users",
+  //   route: UserRoutes,
+  // },
+  // {
+  //   path: "/orders",
+  //   route: OrderRoutes,
+  // },
+];</code></pre>
+        </div>
+      </section>
+
+      <!-- PART 9 -->
+      <section class="part" id="part-9">
+        <h2 class="part-title">Part 9 — Product CRUD Testing</h2>
+
+        <h3 class="step-title">Step 36: Start Development Server</h3>
+        <div class="code-wrap">
+          <pre><code>npm run dev</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 37: Product API Endpoints</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>POST</td>
+              <td>/api/v1/products</td>
+              <td>Create</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td>/api/v1/products</td>
+              <td>Get all</td>
+            </tr>
+            <tr>
+              <td>GET</td>
+              <td>/api/v1/products/:id</td>
+              <td>Get single</td>
+            </tr>
+            <tr>
+              <td>PUT</td>
+              <td>/api/v1/products/:id</td>
+              <td>Update</td>
+            </tr>
+            <tr>
+              <td>DELETE</td>
+              <td>/api/v1/products/:id</td>
+              <td>Delete</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3 class="step-title">Step 38: Test Create Product</h3>
+        <p><strong>POST http://localhost:5000/api/v1/products</strong></p>
+        <p>Body → raw → JSON:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "name": "Mechanical Keyboard",
+  "price": 3500,
+  "category": "Electronics",
+  "inStock": true
+}</code></pre>
+        </div>
+        <p>Expected response:</p>
+        <div class="code-wrap">
+          <pre><code>{
+  "success": true,
+  "message": "Product created successfully",
+  "data": {
+    "_id": "PRODUCT_ID",
+    "name": "Mechanical Keyboard",
+    "price": 3500,
+    "category": "Electronics",
+    "inStock": true,
+    "createdAt": "DATE",
+    "updatedAt": "DATE"
+  }
+}</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 39: Test Get All Products</h3>
+        <p><strong>GET http://localhost:5000/api/v1/products</strong></p>
+
+        <h3 class="step-title">Step 40: Test Get Single Product</h3>
+        <p><strong>GET http://localhost:5000/api/v1/products/PRODUCT_ID</strong></p>
+        <p>Replace <strong>PRODUCT_ID</strong> with actual MongoDB <code class="inline">_id</code>.</p>
+
+        <h3 class="step-title">Step 41: Test Update Product</h3>
+        <p><strong>PUT http://localhost:5000/api/v1/products/PRODUCT_ID</strong></p>
+        <div class="code-wrap">
+          <pre><code>{
+  "price": 4000
+}</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 42: Test Delete Product</h3>
+        <p><strong>DELETE http://localhost:5000/api/v1/products/PRODUCT_ID</strong></p>
+      </section>
+
+      <!-- PART 10 -->
+      <section class="part" id="part-10">
+        <h2 class="part-title">Part 10 — Production Build</h2>
+
+        <h3 class="step-title">Step 43: Type Checking</h3>
+        <div class="code-wrap">
+          <pre><code>npm run type-check</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 44: Build</h3>
+        <div class="code-wrap">
+          <pre><code>npm run build</code></pre>
+        </div>
+        <p>Compiles TypeScript to <strong>dist/</strong> as JavaScript.</p>
+
+        <h3 class="step-title">Step 45: Run Production</h3>
+        <div class="code-wrap">
+          <pre><code>npm start</code></pre>
+        </div>
+        <p>Runs compiled JavaScript from <strong>dist/</strong>.</p>
+      </section>
+
+      <!-- PART 11 -->
+      <section class="part" id="part-11">
+        <h2 class="part-title">Part 11 — Docker Setup</h2>
+        <p>Learn after completing Basic Backend &amp; CRUD.</p>
+
+        <h3 class="step-title">Step 46: Create Dockerfile</h3>
+        <p>File: <strong>Dockerfile</strong> in project root</p>
+        <div class="code-wrap">
+          <pre><code>FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci
+
+COPY tsconfig.json ./
+COPY src ./src
+
+RUN npm run build
+
+FROM node:22-alpine AS production
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY --from=builder /app/dist ./dist
+
+EXPOSE 5000
+
+CMD ["node", "dist/server.js"]</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 47: Create .dockerignore</h3>
+        <div class="code-wrap">
+          <pre><code>node_modules
+dist
+.env
+.git
+npm-debug.log</code></pre>
+        </div>
+
+        <h3 class="step-title">Step 48: Build and Run Docker</h3>
+        <p>Build image:</p>
+        <div class="code-wrap">
+          <pre><code>docker build -t my-backend .</code></pre>
+        </div>
+        <p>Run container:</p>
+        <div class="code-wrap">
+          <pre><code>docker run --env-file .env -p 5000:5000 my-backend</code></pre>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>docker build</td>
+              <td>Create Docker image</td>
+            </tr>
+            <tr>
+              <td>docker run</td>
+              <td>Start container</td>
+            </tr>
+            <tr>
+              <td>--env-file .env</td>
+              <td>Pass environment variables</td>
+            </tr>
+            <tr>
+              <td>-p 5000:5000</td>
+              <td>Map container port to local port</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- PART 12 -->
+      <section class="part" id="part-12">
+        <h2 class="part-title">Part 12 — Future Advanced Backend Features</h2>
+        <p>Add these after mastering Basic Backend, CRUD, and Modular Pattern:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Zod Validation</td>
+              <td>Request body validation</td>
+            </tr>
+            <tr>
+              <td>Authentication</td>
+              <td>User login/register</td>
+            </tr>
+            <tr>
+              <td>JWT</td>
+              <td>Token-based authentication</td>
+            </tr>
+            <tr>
+              <td>Authorization / RBAC</td>
+              <td>Role-based access control</td>
+            </tr>
+            <tr>
+              <td>Password Hashing</td>
+              <td>Secure password storage</td>
+            </tr>
+            <tr>
+              <td>Pagination</td>
+              <td>Split large datasets</td>
+            </tr>
+            <tr>
+              <td>Filtering &amp; Searching</td>
+              <td>Data search and filter</td>
+            </tr>
+            <tr>
+              <td>Helmet</td>
+              <td>Security headers</td>
+            </tr>
+            <tr>
+              <td>Rate Limiting</td>
+              <td>Control excessive requests</td>
+            </tr>
+            <tr>
+              <td>Swagger</td>
+              <td>API documentation</td>
+            </tr>
+            <tr>
+              <td>Pino</td>
+              <td>Structured logging</td>
+            </tr>
+            <tr>
+              <td>Vitest / Jest</td>
+              <td>Automated testing</td>
+            </tr>
+            <tr>
+              <td>Graceful Shutdown</td>
+              <td>Clean server/db shutdown</td>
+            </tr>
+            <tr>
+              <td>CI/CD</td>
+              <td>Automated deployment</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- PART 13 -->
+      <section class="part" id="part-13">
+        <h2 class="part-title">Part 13 — Complete Backend Architecture</h2>
+        <div class="callout-important"><strong>This is the most important concept to understand.</strong></div>
+
+        <p><strong>Request Flow:</strong></p>
+        <div class="code-wrap">
+          <pre><code>Client / Postman
+    │
+    ▼
+server.ts          (Server start &amp; Database connection)
+    │
+    ▼
+app.ts             (Express config &amp; middleware)
+    │
+    ▼
+routes/index.ts    (Central Route Registry)
+    │
+    ▼
+Module Route       (API endpoint)
+    │
+    ▼
+Controller         (HTTP Request / Response)
+    │
+    ▼
+Service            (Business Logic)
+    │
+    ▼
+Model              (Mongoose Database Operations)
+    │
+    ▼
+MongoDB            (Database)</code></pre>
+        </div>
+
+        <p><strong>Layer Responsibilities:</strong></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Responsibility</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Interface</td>
+              <td>TypeScript data structure definition</td>
+            </tr>
+            <tr>
+              <td>Model</td>
+              <td>MongoDB Schema &amp; Model</td>
+            </tr>
+            <tr>
+              <td>Service</td>
+              <td>Business logic</td>
+            </tr>
+            <tr>
+              <td>Controller</td>
+              <td>Request &amp; Response handling</td>
+            </tr>
+            <tr>
+              <td>Route</td>
+              <td>API endpoint definition</td>
+            </tr>
+            <tr>
+              <td>Config</td>
+              <td>Environment &amp; database configuration</td>
+            </tr>
+            <tr>
+              <td>Middleware</td>
+              <td>Common request processing</td>
+            </tr>
+            <tr>
+              <td>Utils</td>
+              <td>Reusable helper functions</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p><strong>Three Key Rules to Remember:</strong></p>
+        <ul class="steps-list">
+          <li><strong>Interface</strong> → Defines TypeScript data structure; does <strong>NOT</strong> save data to
+            database.</li>
+          <li><strong>Config</strong> → Manages environment and database configuration.</li>
+          <li><strong>Middleware</strong> → Handles common request processing and error handling.</li>
+        </ul>
+      </section>
+
+      <!-- PART 14 -->
+      <section class="part" id="part-14">
+        <h2 class="part-title">Part 14 — Final Project Checklist</h2>
+        <p>Follow this checklist for any new backend project:</p>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">A. Project Setup</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="a1" /><span>Create project folder</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a2" /><span>Initialize npm</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a3" /><span>Install Express, Mongoose, CORS,
+              dotenv</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a4" /><span>Install TypeScript, tsx, nodemon and
+              types</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a5" /><span>Configure
+              tsconfig.json</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a6" /><span>Configure package.json
+              scripts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="a7" /><span>Create .gitignore</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">B. Environment &amp; Folder Setup</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="b1" /><span>Create base folder
+              structure</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="b2" /><span>Create .env</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="b3" /><span>Create .env.example</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="b4" /><span>Create env.ts</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">C. MongoDB Setup</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="c1" /><span>Create MongoDB Atlas
+              project</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c2" /><span>Create cluster and database
+              user</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c3" /><span>Configure Network
+              Access</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c4" /><span>Get MongoDB connection
+              string</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c5" /><span>Add DATABASE_URL to
+              .env</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c6" /><span>Create db.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="c7" /><span>Add MongoDB connection
+              events</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">D. Common Utilities</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="d1" /><span>Create AppError.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="d2" /><span>Create catchAsync.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="d3" /><span>Create
+              sendResponse.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="d4" /><span>Create
+              globalErrorHandler.ts</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">E. Express Foundation</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="e1" /><span>Create
+              routes/index.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e2" /><span>Create app.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e3" /><span>Create server.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e4" /><span>Test MongoDB
+              connection</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e5" /><span>Test root and health
+              API</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e6" /><span>Run type-check</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e7" /><span>Build production code</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="e8" /><span>Test npm start</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">F. Product Module</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="f1" /><span>Create
+              product.interface.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f2" /><span>Create
+              product.model.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f3" /><span>Create
+              product.service.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f4" /><span>Create
+              product.controller.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f5" /><span>Create
+              product.route.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f6" /><span>Create
+              product.validation.ts</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="f7" /><span>Register Product
+              route</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">G. CRUD &amp; Production</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="g1" /><span>Test Create Product</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g2" /><span>Test Get All Products</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g3" /><span>Test Get Single
+              Product</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g4" /><span>Test Update Product</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g5" /><span>Test Delete Product</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g6" /><span>Run final type-check and
+              build</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="g7" /><span>Test production
+              server</span></label>
+        </div>
+
+        <div class="checklist-group">
+          <h4 class="sub-title">H. Advanced &amp; Deployment</h4>
+          <label class="checklist-item"><input type="checkbox" data-id="h1" /><span>Authentication and
+              JWT</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h2" /><span>Authorization / RBAC</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h3" /><span>Validation middleware</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h4" /><span>Pagination, Filtering and
+              Search</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h5" /><span>Security and API
+              documentation</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h6" /><span>Automated testing</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h7" /><span>Graceful shutdown and
+              CI/CD</span></label>
+          <label class="checklist-item"><input type="checkbox" data-id="h8" /><span>Docker setup</span></label>
+        </div>
+      </section>
+
+      <!-- GOLDEN RULE -->
+      <section class="part" id="golden-rule">
+        <h2 class="part-title">Golden Rule: Order of Work</h2>
+
+        <div class="golden-step">
+          <strong class="heading">FIRST — Backend Foundation</strong>
+          Project → Dependencies → TypeScript → Environment → MongoDB → Error Handling → Routes → App → Server
+        </div>
+
+        <div class="golden-step">
+          <strong class="heading">THEN — Foundation Testing</strong>
+          MongoDB connection → API test → Type-check → Build
+        </div>
+
+        <div class="golden-step">
+          <strong class="heading">THEN — Module Development</strong>
+          Interface → Model → Service → Controller → Route → Validation
+        </div>
+
+        <div class="golden-step danger">
+          <strong class="heading">LAST — CRUD → Authentication → Authorization → Security → Docker → Deployment</strong>
+        </div>
+
+        <div class="callout-important">
+          <strong>Learning Method:</strong> Complete ONE step at a time. I provide the command, file location, complete
+          code, and simple explanation for each step. Fix any errors before moving to the next step.
+        </div>
+
+        <div class="final-note">
+          The key change in this guide: Start with MongoDB, app.ts, server.ts, and complete Backend Foundation FIRST —
+          then begin Module Development with product.interface.ts.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // Add copy buttons to every code block
+    document.querySelectorAll(".code-wrap").forEach((wrap) => {
+      const pre = wrap.querySelector("pre");
+      if (!pre) return;
+      const btn = document.createElement("button");
+      btn.className = "copy-btn";
+      btn.type = "button";
+      btn.textContent = "Copy";
+      btn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(pre.innerText);
+          btn.textContent = "Copied!";
+          setTimeout(() => (btn.textContent = "Copy"), 1500);
+        } catch {
+          btn.textContent = "Failed";
+          setTimeout(() => (btn.textContent = "Copy"), 1500);
+        }
+      });
+      wrap.appendChild(btn);
+    });
+
+    // Sidebar TOC filter
+    const tocSearch = document.getElementById("tocSearch");
+    const tocItems = document.querySelectorAll("#tocList li");
+    tocSearch.addEventListener("input", () => {
+      const q = tocSearch.value.trim().toLowerCase();
+      tocItems.forEach((li) => {
+        li.style.display = li.textContent.toLowerCase().includes(q) ? "" : "none";
+      });
+    });
+
+    // Persist checklist state in localStorage
+    const STORAGE_KEY = "backend_notes_checklist_v1";
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    document.querySelectorAll('.checklist-item input[type="checkbox"]').forEach((cb) => {
+      const id = cb.dataset.id;
+      if (saved[id]) cb.checked = true;
+      cb.addEventListener("change", () => {
+        saved[id] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      });
+    });
+  </script>
+</body>
+
+</html>
